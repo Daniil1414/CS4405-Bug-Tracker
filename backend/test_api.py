@@ -1,7 +1,7 @@
 import json, os, pathlib, subprocess, sys, tempfile, time, unittest
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
-BASE = 'http://127.0.0.1:8080/issues'
+BASE = 'http://127.0.0.1:18080/issues'
 def call(method='GET', key=None, payload=None):
     url = BASE + ('/' + key if key else '')
     with urlopen(Request(url, data=None if payload is None else json.dumps(payload).encode(), method=method, headers={'Content-Type':'application/json'}), timeout=3) as r:
@@ -25,12 +25,12 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(err.exception.code,400)
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as d:
-        proc = subprocess.Popen([sys.executable,str(pathlib.Path(__file__).with_name('server.py'))],env={**os.environ,'TRACKER_DB':str(pathlib.Path(d)/'test.sqlite')},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        proc = subprocess.Popen([sys.executable,str(pathlib.Path(__file__).with_name('server.py'))],env={**os.environ,'TRACKER_PORT':'18080','TRACKER_DB':str(pathlib.Path(d)/'test.sqlite')},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         try:
             for i in range(50):
                 try: call(); break
                 except OSError: time.sleep(.1)
-            if proc.poll() is not None: raise RuntimeError('Test server failed; check port 8080')
+            if proc.poll() is not None: raise RuntimeError('Test server failed; check port 18080')
             result = unittest.main(verbosity=2,exit=False).result
             if not result.wasSuccessful(): sys.exit(1)
         finally: proc.terminate(); proc.wait()
