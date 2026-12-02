@@ -48,4 +48,4 @@ class Handler(BaseHTTPRequestHandler):
             db.execute('INSERT OR REPLACE INTO issues VALUES (?,?)',(key,json.dumps(item)))
         self.respond(204)
 if __name__ == '__main__':
-    ThreadingHTTPServer(('127.0.0.1',8080), Handler).serve_forever()
+    ThreadingHTTPServer(('127.0.0.1',int(os.environ.get('TRACKER_PORT', '8080'))), Handler).serve_forever()
