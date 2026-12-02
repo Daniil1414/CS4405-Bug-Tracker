@@ -18,7 +18,7 @@ class TrackerApp : Application() {
     fun enqueue() {
         val request = OneTimeWorkRequestBuilder<SyncWorker>().setConstraints(online)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build()
-        WorkManager.getInstance(this).enqueueUniqueWork("sync-now", ExistingWorkPolicy.KEEP, request)
+        WorkManager.getInstance(this).enqueueUniqueWork("sync-now", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
     }
     override fun onCreate() {
         super.onCreate()
